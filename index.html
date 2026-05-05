@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VetDB — Salary Benchmark</title>
+<style>
+  :root {
+    --navy: #000000;
+    --navy-2: #0d0d0d;
+    --navy-3: #141414;
+    --border: rgba(255,255,255,0.1);
+    --border-hover: rgba(255,255,255,0.2);
+    --text: #ffffff;
+    --muted: #888888;
+    --accent: #22c55e;
+    --accent-dim: rgba(34,197,94,0.12);
+    --red: #ef4444;
+    --green: #22c55e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--navy);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* NAV */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2rem;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--navy);
+    z-index: 100;
+  }
+
+  .logo {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .logo span { color: var(--accent); }
+
+  .nav-cta {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
+    background: var(--accent);
+    padding: 8px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: opacity 0.15s;
+  }
+  .nav-cta:hover { opacity: 0.88; }
+
+  /* HERO */
+  .hero {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 5rem 2rem 3rem;
+    text-align: center;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-dim);
+    border: 1px solid rgba(34,197,94,0.25);
+    padding: 5px 14px;
+    border-radius: 99px;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero h1 {
+    font-size: clamp(28px, 5vw, 46px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    margin-bottom: 1.25rem;
+    color: #fff;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .hero-sub {
+    font-size: 17px;
+    color: var(--muted);
+    max-width: 520px;
+    margin: 0 auto 2.5rem;
+    line-height: 1.7;
+  }
+
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin-bottom: 3rem;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-n {
+    font-size: 26px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+
+  .stat-l {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .stat-div {
+    width: 1px;
+    background: var(--border);
+    height: 40px;
+    align-self: center;
+  }
+
+  /* GATE */
+  .gate {
+    max-width: 520px;
+    margin: 0 auto;
+    background: var(--navy-3);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    display: none;
+  }
+
+  .gate.active { display: block; }
+
+  .gate h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .gate p {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+  }
+
+  .gate-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .gate input[type="email"] {
+    flex: 1;
+    padding: 11px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--navy-2);
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .gate input[type="email"]:focus {
+    border-color: var(--accent);
+  }
+
+  .gate input[type="email"]::placeholder { color: var(--muted); }
+
+  .btn-accent {
+    padding: 11px 20px;
+    background: var(--accent);
+    color: var(--navy);
+    font-size: 14px;
+    font-weight: 700;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s;
+  }
+  .btn-accent:hover { opacity: 0.88; }
+
+  .gate-fine {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 12px;
+    text-align: center;
+  }
+
+  /* OPEN TOOL BUTTON */
+  .open-btn {
+    display: inline-block;
+    padding: 14px 32px;
+    background: var(--accent);
+    color: var(--navy);
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity 0.15s;
+  }
+  .open-btn:hover { opacity: 0.88; }
+
+  /* TOOL SECTION */
+  #tool-section {
+    display: none;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 2rem 5rem;
+  }
+
+  #tool-section.active { display: block; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  select {
+    width: 100%;
+    padding: 9px 32px 9px 12px;
+    background: var(--navy-3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 13px;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238b95a8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+
+  select:focus { outline: none; border-color: var(--accent); }
+
+  .run-btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--accent);
+    color: var(--navy);
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 4px;
+    transition: opacity 0.15s;
+    letter-spacing: -0.01em;
+  }
+
+  .run-btn:hover { opacity: 0.88; }
+
+  /* RESULTS */
+  .results { display: none; margin-top: 2.5rem; }
+  .results.on { display: block; }
+
+  .r-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin-bottom: 2rem;
+  }
+
+  .r-match {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+  }
+
+  .r-match strong { color: var(--text); }
+
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+
+  .metric-card {
+    background: var(--navy-3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.1rem 1rem;
+    text-align: center;
+  }
+
+  .metric-lbl {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .metric-val {
+    font-size: 24px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+
+  .metric-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  /* PERCENTILE BANNER */
+  .pct-banner {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+    background: var(--navy-3);
+  }
+
+  .pct-number {
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1;
+    flex-shrink: 0;
+    letter-spacing: -0.03em;
+  }
+
+  .pct-number.good { color: #22c55e; }
+  .pct-number.mid { color: #f97316; }
+  .pct-number.low { color: #ef4444; }
+  .pct-number sup { font-size: 18px; }
+
+  .pct-desc {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .pct-desc strong { color: var(--text); font-weight: 600; }
+
+  /* BARS */
+  .bars-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .bar-lbl {
+    font-size: 12px;
+    color: var(--muted);
+    width: 70px;
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 6px;
+    background: var(--navy-3);
+    border-radius: 3px;
+    position: relative;
+    overflow: visible;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.15);
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    position: relative;
+  }
+
+  .bar-fill.is-median {
+    background: var(--accent);
+  }
+
+  .bar-marker {
+    position: absolute;
+    top: -6px;
+    width: 2px;
+    height: 18px;
+    background: var(--red);
+    border-radius: 1px;
+    transform: translateX(-50%);
+  }
+
+  .bar-amt {
+    font-size: 12px;
+    color: var(--muted);
+    width: 64px;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* INSIGHTS */
+  .insights {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 1.75rem;
+  }
+
+  .insight-item {
+    font-size: 14px;
+    color: var(--muted);
+    padding: 12px 14px;
+    background: var(--navy-3);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    line-height: 1.6;
+  }
+
+  .insight-item strong { color: var(--text); font-weight: 600; }
+
+  .none-msg {
+    text-align: center;
+    padding: 2.5rem;
+    color: var(--muted);
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--navy-3);
+  }
+
+  .disclaimer {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2rem;
+    line-height: 1.7;
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    max-width: 820px;
+    margin: 0 auto;
+  }
+
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: var(--text); }
+
+  /* RESPONSIVE */
+  @media (max-width: 560px) {
+    nav { padding: 1rem; }
+    .hero { padding: 3rem 1rem 2rem; }
+    #tool-section { padding: 0 1rem 3rem; }
+    .metrics-row { grid-template-columns: 1fr 1fr; }
+    .metrics-row .metric-card:last-child { grid-column: span 2; }
+    .hero-stats { gap: 1.25rem; }
+    .gate-row { flex-direction: column; }
+    .pct-banner { flex-direction: column; gap: 0.75rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="logo">Vet<span>DB</span></a>
+  <a href="https://vetdb.typeform.com/to/khhReeto" class="nav-cta" target="_blank">Submit salary →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-tag">699 verified veteran salaries</div>
+  <h1>What should you <em>really</em> be making after the military?</h1>
+  <p class="hero-sub">No fluff. No recruiters. Real salary data from veterans like you — filtered by branch, rank, time in service, education, and job function.</p>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-n">699</div>
+      <div class="stat-l">Responses</div>
+    </div>
+    <div class="stat-div"></div>
+    <div class="stat">
+      <div class="stat-n">$136k</div>
+      <div class="stat-l">Avg salary</div>
+    </div>
+    <div class="stat-div"></div>
+    <div class="stat">
+      <div class="stat-n">6</div>
+      <div class="stat-l">Branches</div>
+    </div>
+    <div class="stat-div"></div>
+    <div class="stat">
+      <div class="stat-n">150+</div>
+      <div class="stat-l">Companies</div>
+    </div>
+  </div>
+
+  <!-- Email gate -->
+  <div class="gate active" id="gate">
+    <h3>Get full access — free</h3>
+    <p>Enter your email to unlock the salary benchmark tool. No spam. No recruiters. Just the data.</p>
+    <div class="gate-row">
+      <input type="email" id="gate-email" placeholder="your@email.com" />
+      <button class="btn-accent" onclick="unlock()">Unlock →</button>
+    </div>
+    <p class="gate-fine">By entering your email, you agree to receive occasional updates from VetDB. Unsubscribe anytime.</p>
+  </div>
+</section>
+
+<!-- TOOL -->
+<section id="tool-section">
+  <div class="section-label">Salary benchmark tool</div>
+
+  <div class="filters">
+    <div class="field">
+      <label>Branch</label>
+      <select id="branch">
+        <option value="">All branches</option>
+        <option>Army</option>
+        <option>Marine Corps</option>
+        <option>Navy</option>
+        <option>Air Force</option>
+        <option>Coast Guard</option>
+        <option>Space Force</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Rank tier</label>
+      <select id="rank">
+        <option value="">All ranks</option>
+        <option value="E1-E4">E1–E4 (Junior enlisted)</option>
+        <option value="E5-E7">E5–E7 (NCO)</option>
+        <option value="E7-E9">E7–E9 (Senior NCO)</option>
+        <option value="Warrant">Warrant officer</option>
+        <option value="O1-O3">O1–O3 (Company grade)</option>
+        <option value="O4-O5">O4–O5 (Field grade)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Years served</label>
+      <select id="tos">
+        <option value="">Any</option>
+        <option value="0-4 yrs">0–4 years</option>
+        <option value="5-9 yrs">5–9 years</option>
+        <option value="10-14 yrs">10–14 years</option>
+        <option value="15-19 yrs">15–19 years</option>
+        <option value="20+ yrs">20+ years</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Education</label>
+      <select id="edu">
+        <option value="">Any</option>
+        <option value="HS/GED">High school / GED</option>
+        <option value="Bachelor's">Bachelor's</option>
+        <option value="MBA">MBA</option>
+        <option value="Master's">Master's (non-MBA)</option>
+        <option value="PhD/JD">PhD / JD</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Job function</label>
+      <select id="func">
+        <option value="">Any</option>
+        <option>Technology</option>
+        <option>Operations</option>
+        <option>Finance</option>
+        <option>Consulting</option>
+        <option>Defense</option>
+        <option>Sales (GTM included)</option>
+        <option>Government</option>
+        <option>Product</option>
+        <option>Engineering</option>
+        <option>Healthcare</option>
+        <option>IT</option>
+        <option>Customer Success</option>
+        <option>Administration</option>
+        <option>Executive (C-Suite)</option>
+        <option>Legal</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Your salary (optional)</label>
+      <select id="mysal">
+        <option value="">— see where you rank —</option>
+        <option value="35000">Under $40k</option>
+        <option value="45000">$40k–$50k</option>
+        <option value="55000">$50k–$60k</option>
+        <option value="65000">$60k–$70k</option>
+        <option value="75000">$70k–$80k</option>
+        <option value="90000">$80k–$100k</option>
+        <option value="115000">$100k–$130k</option>
+        <option value="145000">$130k–$160k</option>
+        <option value="175000">$160k–$200k</option>
+        <option value="225000">$200k+</option>
+      </select>
+    </div>
+  </div>
+
+  <button class="run-btn" onclick="runQuery()">Run benchmark →</button>
+
+  <div class="results" id="results">
+    <hr class="r-divider">
+    <div id="results-inner"></div>
+    <p class="disclaimer">* Self-reported survey data from 699 veterans (VetDB, 2025–2026). Samples under 10 may be less reliable. This is a reference range — not a guarantee. <a href="https://vetdb.org" style="color:var(--accent)">Submit your own salary to strengthen the dataset.</a></p>
+  </div>
+</section>
+
+<footer>
+  <p>© 2025 VetDB · <a href="https://vetdb.org">vetdb.org</a> · Real data from real veterans.</p>
+</footer>
+
+<script>
+const DATA=[{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Master's","function":"Engineering","salary":235000},{"branch":"Marine Corps","rank":"E7-E9","tos":"20+ yrs","edu":"PhD/JD","function":"Operations","salary":100000},{"branch":"Marine Corps","rank":"O1-O3","tos":"5-9 yrs","edu":"Bachelor's","function":"Operations","salary":90000},{"branch":"Army","rank":"E7-E9","tos":"15-19 yrs","edu":"Bachelor's","function":"Sales (GTM included)","salary":103000},{"branch":"Air Force","rank":"E5-E7","tos":"5-9 yrs","edu":"Master's","function":"IT","salary":130000},{"branch":"Navy","rank":"O4-O5","tos":"5-9 yrs","edu":"Bachelor's","function":"Product","salary":67000},{"branch":"Navy","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Customer Success","salary":203500},{"branch":"Navy","rank":"O1-O3","tos":"10-14 yrs","edu":"MBA","function":"Engineering","salary":259000},{"branch":"Army","rank":"O4-O5","tos":"20+ yrs","edu":"MBA","function":"Product","salary":185000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"MBA","function":"Operations","salary":80000},{"branch":"Navy","rank":"O1-O3","tos":"5-9 yrs","edu":"MBA","function":"Product","salary":230000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"MBA","function":"Operations","salary":192000},{"branch":"Air Force","rank":"E1-E4","tos":"5-9 yrs","edu":"Bachelor's","function":"IT","salary":95000},{"branch":"Army","rank":"O1-O3","tos":"0-4 yrs","edu":"Other","function":"Sales (GTM included)","salary":55000},{"branch":"Army","rank":"O1-O3","tos":"0-4 yrs","edu":"Bachelor's","function":"Operations","salary":110000},{"branch":"Marine Corps","rank":"E7-E9","tos":"10-14 yrs","edu":"PhD/JD","function":"Legal","salary":155000},{"branch":"Navy","rank":"O1-O3","tos":"5-9 yrs","edu":"MBA","function":"Finance","salary":210000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"MBA","function":"Administration","salary":190000},{"branch":"Army","rank":"E7-E9","tos":"20+ yrs","edu":"Master's","function":"IT","salary":90000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Bachelor's","function":"Sales (GTM included)","salary":120000},{"branch":"Marine Corps","rank":"O1-O3","tos":"5-9 yrs","edu":"Bachelor's","function":"Product","salary":166000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"MBA","function":"Operations","salary":161000},{"branch":"Army","rank":"O4-O5","tos":"10-14 yrs","edu":"Bachelor's","function":"Operations","salary":156000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"MBA","function":"Finance","salary":175000},{"branch":"Marine Corps","rank":"O1-O3","tos":"0-4 yrs","edu":"Bachelor's","function":"Operations","salary":85000},{"branch":"Army","rank":"O1-O3","tos":"10-14 yrs","edu":"MBA","function":"Sales (GTM included)","salary":197000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Master's","function":"Operations","salary":105000},{"branch":"Navy","rank":"E7-E9","tos":"10-14 yrs","edu":"Bachelor's","function":"Operations","salary":192000},{"branch":"Army","rank":"E1-E4","tos":"5-9 yrs","edu":"MBA","function":"IT","salary":157000},{"branch":"Navy","rank":"O1-O3","tos":"10-14 yrs","edu":"Master's","function":"Administration","salary":75000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"MBA","function":"IT","salary":135000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Bachelor's","function":"Customer Success","salary":70000},{"branch":"Navy","rank":"O1-O3","tos":"5-9 yrs","edu":"MBA","function":"Sales (GTM included)","salary":192000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Master's","function":"Engineering","salary":150000},{"branch":"Marine Corps","rank":"O1-O3","tos":"5-9 yrs","edu":"Bachelor's","function":"Operations","salary":170000},{"branch":"Army","rank":"E5-E7","tos":"20+ yrs","edu":"Master's","function":"IT","salary":210000},{"branch":"Air Force","rank":"E1-E4","tos":"0-4 yrs","edu":"Bachelor's","function":"Administration","salary":60020},{"branch":"Army","rank":"E1-E4","tos":"0-4 yrs","edu":"Other","function":"IT","salary":74400},{"branch":"Marine Corps","rank":"E5-E7","tos":"0-4 yrs","edu":"Bachelor's","function":"Operations","salary":90000},{"branch":"Army","rank":"O1-O3","tos":"0-4 yrs","edu":"Bachelor's","function":"Operations","salary":122000},{"branch":"Army","rank":"E5-E7","tos":"5-9 yrs","edu":"MBA","function":"Sales (GTM included)","salary":200000},{"branch":"Space Force","rank":"O1-O3","tos":"5-9 yrs","edu":"Bachelor's","function":"Customer Success","salary":200000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Bachelor's","function":"Customer Success","salary":110000},{"branch":"Navy","rank":"E1-E4","tos":"0-4 yrs","edu":"Bachelor's","function":"Operations","salary":112000},{"branch":"Navy","rank":"O1-O3","tos":"5-9 yrs","edu":"Master's","function":"Engineering","salary":165880},{"branch":"Army","rank":"O1-O3","tos":"0-4 yrs","edu":"Bachelor's","function":"Sales (GTM included)","salary":95000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Bachelor's","function":"Engineering","salary":213060},{"branch":"Marine Corps","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Sales (GTM included)","salary":165000},{"branch":"Air Force","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":120000},{"branch":"Marine Corps","rank":"O1-O3","tos":"10-14 yrs","edu":"Other","function":"Engineering","salary":133180},{"branch":"Navy","rank":"E7-E9","tos":"20+ yrs","edu":"Other","function":"Operations","salary":120000},{"branch":"Navy","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Engineering","salary":130009},{"branch":"Army","rank":"O4-O5","tos":"10-14 yrs","edu":"Other","function":"Sales (GTM included)","salary":125000},{"branch":"Marine Corps","rank":"E7-E9","tos":"20+ yrs","edu":"Other","function":"Engineering","salary":154375},{"branch":"Army","rank":"O4-O5","tos":"10-14 yrs","edu":"Other","function":"Sales (GTM included)","salary":215000},{"branch":"Marine Corps","rank":"E1-E4","tos":"0-4 yrs","edu":"Other","function":"Sales (GTM included)","salary":65000},{"branch":"Marine Corps","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":87000},{"branch":"Marine Corps","rank":"O1-O3","tos":"0-4 yrs","edu":"Other","function":"Finance","salary":120000},{"branch":"Navy","rank":"O4-O5","tos":"5-9 yrs","edu":"Other","function":"Sales (GTM included)","salary":170000},{"branch":"Army","rank":"O1-O3","tos":"0-4 yrs","edu":"Other","function":"Sales (GTM included)","salary":200000},{"branch":"Army","rank":"O1-O3","tos":"10-14 yrs","edu":"Other","function":"Finance","salary":88000},{"branch":"Marine Corps","rank":"O4-O5","tos":"10-14 yrs","edu":"Other","function":"Sales (GTM included)","salary":148000},{"branch":"Army","rank":"E1-E4","tos":"0-4 yrs","edu":"Other","function":"IT","salary":74400},{"branch":"Navy","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":256000},{"branch":"Army","rank":"E5-E7","tos":"0-4 yrs","edu":"Other","function":"Engineering","salary":135000},{"branch":"Navy","rank":"E5-E7","tos":"5-9 yrs","edu":"Other","function":"Engineering","salary":265000},{"branch":"Navy","rank":"E5-E7","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":155000},{"branch":"Air Force","rank":"E1-E4","tos":"0-4 yrs","edu":"Other","function":"Product","salary":120000},{"branch":"Marine Corps","rank":"O1-O3","tos":"10-14 yrs","edu":"Other","function":"Engineering","salary":101800},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":116000},{"branch":"Air Force","rank":"O4-O5","tos":"5-9 yrs","edu":"Other","function":"Customer Success","salary":100000},{"branch":"Marine Corps","rank":"E1-E4","tos":"5-9 yrs","edu":"Other","function":"Customer Success","salary":50000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Sales (GTM included)","salary":145000},{"branch":"Marine Corps","rank":"O1-O3","tos":"15-19 yrs","edu":"Other","function":"Operations","salary":187000},{"branch":"Army","rank":"E1-E4","tos":"0-4 yrs","edu":"Other","function":"IT","salary":190000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":120000},{"branch":"Army","rank":"E7-E9","tos":"20+ yrs","edu":"Other","function":"Human Resources","salary":95000},{"branch":"Army","rank":"O4-O5","tos":"10-14 yrs","edu":"Other","function":"Product","salary":165000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Finance","salary":175000},{"branch":"Air Force","rank":"E1-E4","tos":"0-4 yrs","edu":"Other","function":"Product","salary":225000},{"branch":"Marine Corps","rank":"E1-E4","tos":"0-4 yrs","edu":"Other","function":"Operations","salary":105000},{"branch":"Army","rank":"E7-E9","tos":"20+ yrs","edu":"Other","function":"Finance","salary":135000},{"branch":"Navy","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Sales (GTM included)","salary":155000},{"branch":"Marine Corps","rank":"E1-E4","tos":"5-9 yrs","edu":"Other","function":"Sales (GTM included)","salary":84500},{"branch":"Marine Corps","rank":"E1-E4","tos":"0-4 yrs","edu":"Other","function":"Operations","salary":175000},{"branch":"Army","rank":"E5-E7","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":150000},{"branch":"Coast Guard","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":245000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":120000},{"branch":"Army","rank":"E5-E7","tos":"0-4 yrs","edu":"Other","function":"IT","salary":135000},{"branch":"Air Force","rank":"E7-E9","tos":"20+ yrs","edu":"Other","function":"Executive (C-Suite)","salary":180000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":165000},{"branch":"Marine Corps","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Product","salary":145000},{"branch":"Marine Corps","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":190000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Finance","salary":95000},{"branch":"Marine Corps","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":130000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Engineering","salary":115000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Engineering","salary":115000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Customer Success","salary":114000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":95000},{"branch":"Army","rank":"Warrant","tos":"20+ yrs","edu":"Other","function":"Operations","salary":90000},{"branch":"Navy","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Product","salary":140000},{"branch":"Navy","rank":"E5-E7","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":116000},{"branch":"Marine Corps","rank":"E5-E7","tos":"5-9 yrs","edu":"Other","function":"Sales (GTM included)","salary":108000},{"branch":"Air Force","rank":"O4-O5","tos":"10-14 yrs","edu":"Other","function":"Operations","salary":132000},{"branch":"Army","rank":"E1-E4","tos":"5-9 yrs","edu":"Other","function":"Product","salary":117000},{"branch":"Army","rank":"E5-E7","tos":"5-9 yrs","edu":"Other","function":"Product","salary":134000},{"branch":"Air Force","rank":"E7-E9","tos":"20+ yrs","edu":"Other","function":"Operations","salary":155000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Customer Success","salary":201000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Finance","salary":199600},{"branch":"Air Force","rank":"E7-E9","tos":"20+ yrs","edu":"Other","function":"Operations","salary":200000},{"branch":"Army","rank":"E5-E7","tos":"10-14 yrs","edu":"Other","function":"Operations","salary":75000},{"branch":"Marine Corps","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Finance","salary":220000},{"branch":"Air Force","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Sales (GTM included)","salary":160000},{"branch":"Marine Corps","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"IT","salary":125000},{"branch":"Navy","rank":"E5-E7","tos":"15-19 yrs","edu":"Other","function":"Operations","salary":35761},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Finance","salary":145000},{"branch":"Navy","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":105000},{"branch":"Marine Corps","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":225000},{"branch":"Marine Corps","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Product","salary":124000},{"branch":"Army","rank":"O1-O3","tos":"0-4 yrs","edu":"Other","function":"Operations","salary":160000},{"branch":"Navy","rank":"O4-O5","tos":"10-14 yrs","edu":"Other","function":"Finance","salary":175000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":100000},{"branch":"Navy","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Customer Success","salary":170000},{"branch":"Army","rank":"E1-E4","tos":"5-9 yrs","edu":"Other","function":"Marketing","salary":130000},{"branch":"Marine Corps","rank":"E5-E7","tos":"5-9 yrs","edu":"Other","function":"IT","salary":150000},{"branch":"Army","rank":"O1-O3","tos":"10-14 yrs","edu":"Other","function":"Operations","salary":115000},{"branch":"Army","rank":"E5-E7","tos":"5-9 yrs","edu":"Other","function":"Executive (C-Suite)","salary":150000},{"branch":"Army","rank":"E1-E4","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":70000},{"branch":"Marine Corps","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Product","salary":124500},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":80000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Sales (GTM included)","salary":300000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Sales (GTM included)","salary":300000},{"branch":"Marine Corps","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":165000},{"branch":"Air Force","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Product","salary":180000},{"branch":"Space Force","rank":"O1-O3","tos":"0-4 yrs","edu":"Other","function":"IT","salary":110000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Administration","salary":95000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Administration","salary":95000},{"branch":"Air Force","rank":"E7-E9","tos":"20+ yrs","edu":"Other","function":"Operations","salary":119000},{"branch":"Navy","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Sales (GTM included)","salary":140000},{"branch":"Marine Corps","rank":"O4-O5","tos":"10-14 yrs","edu":"Other","function":"Operations","salary":197000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Engineering","salary":182000},{"branch":"Army","rank":"E1-E4","tos":"5-9 yrs","edu":"Other","function":"Engineering","salary":400000},{"branch":"Navy","rank":"E5-E7","tos":"10-14 yrs","edu":"Other","function":"Sales (GTM included)","salary":150000},{"branch":"Navy","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Customer Success","salary":170000},{"branch":"Marine Corps","rank":"E5-E7","tos":"5-9 yrs","edu":"Other","function":"Customer Success","salary":115000},{"branch":"Army","rank":"E1-E4","tos":"0-4 yrs","edu":"Other","function":"Legal","salary":114500},{"branch":"Army","rank":"Warrant","tos":"20+ yrs","edu":"Other","function":"Sales (GTM included)","salary":175000},{"branch":"Marine Corps","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"IT","salary":148000},{"branch":"Marine Corps","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"IT","salary":148000},{"branch":"Navy","rank":"E5-E7","tos":"10-14 yrs","edu":"Other","function":"Operations","salary":120000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Finance","salary":150000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":105000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Product","salary":155000},{"branch":"Marine Corps","rank":"E1-E4","tos":"0-4 yrs","edu":"Other","function":"Sales (GTM included)","salary":30000},{"branch":"Air Force","rank":"E7-E9","tos":"20+ yrs","edu":"Other","function":"Operations","salary":155000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":245000},{"branch":"Army","rank":"E5-E7","tos":"10-14 yrs","edu":"Other","function":"Sales (GTM included)","salary":110000},{"branch":"Army","rank":"E5-E7","tos":"5-9 yrs","edu":"Other","function":"Sales (GTM included)","salary":125000},{"branch":"Army","rank":"E5-E7","tos":"5-9 yrs","edu":"Other","function":"Sales (GTM included)","salary":125000},{"branch":"Air Force","rank":"E5-E7","tos":"5-9 yrs","edu":"Other","function":"Legal","salary":315000},{"branch":"Air Force","rank":"E1-E4","tos":"0-4 yrs","edu":"Other","function":"IT","salary":115500},{"branch":"Army","rank":"E7-E9","tos":"15-19 yrs","edu":"Other","function":"Human Resources","salary":140000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Customer Success","salary":201000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Customer Success","salary":201000},{"branch":"Army","rank":"E1-E4","tos":"5-9 yrs","edu":"Other","function":"Engineering","salary":160000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":173000},{"branch":"Army","rank":"O1-O3","tos":"10-14 yrs","edu":"Other","function":"Operations","salary":55147},{"branch":"Navy","rank":"E5-E7","tos":"5-9 yrs","edu":"Other","function":"IT","salary":56784},{"branch":"Army","rank":"O1-O3","tos":"10-14 yrs","edu":"Other","function":"IT","salary":178900},{"branch":"Army","rank":"E5-E7","tos":"10-14 yrs","edu":"Other","function":"Operations","salary":130000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Customer Success","salary":201000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Customer Success","salary":201000},{"branch":"Army","rank":"O1-O3","tos":"0-4 yrs","edu":"Other","function":"Engineering","salary":80000},{"branch":"Air Force","rank":"E5-E7","tos":"10-14 yrs","edu":"Other","function":"Operations","salary":110000},{"branch":"Army","rank":"E5-E7","tos":"10-14 yrs","edu":"Other","function":"Operations","salary":130000},{"branch":"Air Force","rank":"E5-E7","tos":"15-19 yrs","edu":"Other","function":"Product","salary":89000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Administration","salary":120000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Customer Success","salary":201000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":88000},{"branch":"Marine Corps","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":164000},{"branch":"Marine Corps","rank":"E7-E9","tos":"20+ yrs","edu":"Other","function":"Operations","salary":100000},{"branch":"Marine Corps","rank":"O1-O3","tos":"0-4 yrs","edu":"Other","function":"Finance","salary":200000},{"branch":"Marine Corps","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Sales (GTM included)","salary":140000},{"branch":"Army","rank":"E5-E7","tos":"10-14 yrs","edu":"Other","function":"Sales (GTM included)","salary":160000},{"branch":"Air Force","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":148000},{"branch":"Air Force","rank":"O1-O3","tos":"10-14 yrs","edu":"Other","function":"Operations","salary":115000},{"branch":"Marine Corps","rank":"O1-O3","tos":"0-4 yrs","edu":"Other","function":"Executive (C-Suite)","salary":175000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Customer Success","salary":176000},{"branch":"Marine Corps","rank":"E7-E9","tos":"15-19 yrs","edu":"Other","function":"Operations","salary":122000},{"branch":"Air Force","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":148000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Administration","salary":120000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":225000},{"branch":"Marine Corps","rank":"E1-E4","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":140000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":115000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Customer Success","salary":145000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":200000},{"branch":"Army","rank":"E7-E9","tos":"20+ yrs","edu":"Other","function":"Operations","salary":145000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":185000},{"branch":"Army","rank":"O1-O3","tos":"10-14 yrs","edu":"Other","function":"Engineering","salary":155000},{"branch":"Air Force","rank":"E1-E4","tos":"0-4 yrs","edu":"Other","function":"Product","salary":170000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":512600},{"branch":"Army","rank":"E1-E4","tos":null,"edu":"Other","function":"Technology","salary":400000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":350000},{"branch":"Army","rank":"O4-O5","tos":null,"edu":"Other","function":"Consulting","salary":302000},{"branch":"Army","rank":"O4-O5","tos":null,"edu":"Other","function":"Other","salary":300000},{"branch":"Air Force","rank":"O4-O5","tos":null,"edu":"Other","function":"Other","salary":290000},{"branch":"Air Force","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":290000},{"branch":"Air Force","rank":"E1-E4","tos":null,"edu":"Other","function":"Finance","salary":290000},{"branch":"Marine Corps","rank":"E1-E4","tos":null,"edu":"Other","function":"Finance","salary":290000},{"branch":"Army","rank":"E1-E4","tos":null,"edu":"Other","function":"Technology","salary":280000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":275000},{"branch":"Navy","rank":"O4-O5","tos":null,"edu":"Other","function":"Technology","salary":275000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":272000},{"branch":"Army","rank":"O4-O5","tos":null,"edu":"Other","function":"Other","salary":270000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":260000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":257000},{"branch":"Navy","rank":"O4-O5","tos":null,"edu":"Other","function":"Technology","salary":250000},{"branch":"Marine Corps","rank":"O4-O5","tos":null,"edu":"Other","function":"Technology","salary":250000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Healthcare","salary":250000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":245000},{"branch":"Air Force","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":240000},{"branch":"Air Force","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":240000},{"branch":"Marine Corps","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":240000},{"branch":"Navy","rank":"O4-O5","tos":null,"edu":"Other","function":"Finance","salary":235000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":230000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":230000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":225000},{"branch":"Air Force","rank":"E1-E4","tos":null,"edu":"Other","function":"Finance","salary":225000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":225000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":225000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":225000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":225000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":225000},{"branch":"Air Force","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":225000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":220000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Healthcare","salary":220000},{"branch":"Army","rank":"E1-E4","tos":null,"edu":"Other","function":"Consulting","salary":220000},{"branch":"Army","rank":"E1-E4","tos":null,"edu":"Other","function":"Healthcare","salary":220000},{"branch":"Marine Corps","rank":"E1-E4","tos":null,"edu":"Other","function":"Finance","salary":215859},{"branch":"Marine Corps","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":215000},{"branch":"Marine Corps","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":215000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":212000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":210000},{"branch":"Air Force","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":210000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":207000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":207000},{"branch":"Air Force","rank":"E7-E9","tos":null,"edu":"Other","function":"Technology","salary":207000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":205000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":205000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":203000},{"branch":"Marine Corps","rank":"E1-E4","tos":null,"edu":"Other","function":"Other","salary":203000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":202000},{"branch":"Army","rank":"E7-E9","tos":null,"edu":"Other","function":"Defense","salary":201500},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":200000},{"branch":"Air Force","rank":"E5-E7","tos":null,"edu":"Other","function":"Defense","salary":200000},{"branch":"Marine Corps","rank":"E7-E9","tos":null,"edu":"Other","function":"Healthcare","salary":200000},{"branch":"Army","rank":"E1-E4","tos":null,"edu":"Other","function":"Finance","salary":200000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":200000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":200000},{"branch":"Navy","rank":"E7-E9","tos":null,"edu":"Other","function":"Technology","salary":200000},{"branch":"Navy","rank":"O4-O5","tos":null,"edu":"Other","function":"Technology","salary":200000},{"branch":"Navy","rank":"E5-E7","tos":null,"edu":"Other","function":"Defense","salary":200000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":196331},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":195000},{"branch":"Navy","rank":"E5-E7","tos":null,"edu":"Other","function":"Consulting","salary":195000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":195000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Defense","salary":195000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":195000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":195000},{"branch":"Army","rank":"E1-E4","tos":null,"edu":"Other","function":"Finance","salary":195000},{"branch":"Army","rank":"E7-E9","tos":null,"edu":"Other","function":"Defense","salary":194000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Healthcare","salary":193000},{"branch":"Marine Corps","rank":"E5-E7","tos":null,"edu":"Other","function":"Finance","salary":192500},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":192000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":192000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":192000},{"branch":"Marine Corps","rank":"E1-E4","tos":null,"edu":"Other","function":"Consulting","salary":190000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":190000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":190000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":190000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":190000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":190000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":190000},{"branch":"Army","rank":"O4-O5","tos":null,"edu":"Other","function":"Technology","salary":190000},{"branch":"Navy","rank":"O4-O5","tos":null,"edu":"Other","function":"Technology","salary":190000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":189000},{"branch":"Air Force","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":186000},{"branch":"Navy","rank":"E5-E7","tos":null,"edu":"Other","function":"Consulting","salary":186000},{"branch":"Navy","rank":"E1-E4","tos":null,"edu":"Other","function":"Other","salary":185000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":185000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":185000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":182500},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":182000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":181000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":180000},{"branch":"Army","rank":"Warrant","tos":null,"edu":"Other","function":"Defense","salary":180000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":180000},{"branch":"Air Force","rank":"E1-E4","tos":null,"edu":"Other","function":"Technology","salary":180000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":180000},{"branch":"Army","rank":"E1-E4","tos":null,"edu":"Other","function":"Finance","salary":180000},{"branch":"Navy","rank":"O4-O5","tos":null,"edu":"Other","function":"Technology","salary":180000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":180000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":180000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":180000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":180000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Defense","salary":180000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":180000},{"branch":"Marine Corps","rank":"O4-O5","tos":null,"edu":"Other","function":"Defense","salary":180000},{"branch":"Army","rank":"O4-O5","tos":null,"edu":"Other","function":"Technology","salary":180000},{"branch":"Marine Corps","rank":"O4-O5","tos":null,"edu":"Other","function":"Defense","salary":177000},{"branch":"Navy","rank":"O4-O5","tos":null,"edu":"Other","function":"Defense","salary":175739},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":175000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Defense","salary":175000},{"branch":"Air Force","rank":"E5-E7","tos":null,"edu":"Other","function":"Defense","salary":175000},{"branch":"Army","rank":"E1-E4","tos":null,"edu":"Other","function":"Finance","salary":175000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":175000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":175000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":175000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":175000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":175000},{"branch":"Army","rank":"Warrant","tos":null,"edu":"Other","function":"Technology","salary":175000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":175000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":175000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":175000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":175000},{"branch":"Air Force","rank":"E1-E4","tos":null,"edu":"Other","function":"Defense","salary":175000},{"branch":"Coast Guard","rank":"E1-E4","tos":null,"edu":"Other","function":"Finance","salary":175000},{"branch":"Marine Corps","rank":"E5-E7","tos":null,"edu":"Other","function":"Consulting","salary":175000},{"branch":"Marine Corps","rank":"E1-E4","tos":null,"edu":"Other","function":"Other","salary":175000},{"branch":"Army","rank":"O4-O5","tos":null,"edu":"Other","function":"Other","salary":175000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":175000},{"branch":"Air Force","rank":"E5-E7","tos":null,"edu":"Other","function":"Government","salary":175000},{"branch":"Coast Guard","rank":"O4-O5","tos":null,"edu":"Other","function":"Technology","salary":175000},{"branch":"Marine Corps","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":175000},{"branch":"Navy","rank":"E7-E9","tos":null,"edu":"Other","function":"Government","salary":171000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":170000},{"branch":"Army","rank":"O4-O5","tos":null,"edu":"Other","function":"Other","salary":170000},{"branch":"Navy","rank":"E7-E9","tos":null,"edu":"Other","function":"Consulting","salary":170000},{"branch":"Army","rank":"Warrant","tos":null,"edu":"Other","function":"Finance","salary":170000},{"branch":"Army","rank":"O4-O5","tos":null,"edu":"Other","function":"Technology","salary":170000},{"branch":"Army","rank":"E1-E4","tos":null,"edu":"Other","function":"Defense","salary":170000},{"branch":"Marine Corps","rank":"O4-O5","tos":null,"edu":"Other","function":"Other","salary":170000},{"branch":"Air Force","rank":"E1-E4","tos":null,"edu":"Other","function":"Technology","salary":170000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":170000},{"branch":"Army","rank":"E7-E9","tos":null,"edu":"Other","function":"Defense","salary":170000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Defense","salary":170000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":170000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":170000},{"branch":"Air Force","rank":"O4-O5","tos":null,"edu":"Other","function":"Defense","salary":170000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":168000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":167000},{"branch":"Army","rank":"Warrant","tos":null,"edu":"Other","function":"Technology","salary":167000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":166000},{"branch":"Army","rank":"O4-O5","tos":null,"edu":"Other","function":"Consulting","salary":166000},{"branch":"Army","rank":"O4-O5","tos":null,"edu":"Other","function":"Technology","salary":165000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":165000},{"branch":"Army","rank":"O4-O5","tos":null,"edu":"Other","function":"Other","salary":165000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Defense","salary":165000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Defense","salary":165000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":165000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":165000},{"branch":"Coast Guard","rank":"E1-E4","tos":null,"edu":"Other","function":"Finance","salary":164000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Government","salary":164000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":163000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":161370},{"branch":"Air Force","rank":"E7-E9","tos":null,"edu":"Other","function":"Technology","salary":161000},{"branch":"Marine Corps","rank":"E5-E7","tos":null,"edu":"Other","function":"Government","salary":161000},{"branch":"Army","rank":"E7-E9","tos":null,"edu":"Other","function":"Defense","salary":160000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":160000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":160000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":160000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":160000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":160000},{"branch":"Army","rank":"O4-O5","tos":null,"edu":"Other","function":"Government","salary":160000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":160000},{"branch":"Army","rank":"E7-E9","tos":null,"edu":"Other","function":"Technology","salary":159000},{"branch":"Navy","rank":"E5-E7","tos":null,"edu":"Other","function":"Consulting","salary":158000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Government","salary":158000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":157000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":156500},{"branch":"Navy","rank":"O4-O5","tos":null,"edu":"Other","function":"Technology","salary":155000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":155000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":155000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Defense","salary":155000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":155000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":155000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":155000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":155000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":155000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":154000},{"branch":"Navy","rank":"E1-E4","tos":null,"edu":"Other","function":"Technology","salary":153000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Finance","salary":150000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":150000},{"branch":"Army","rank":"E1-E4","tos":null,"edu":"Other","function":"Technology","salary":150000},{"branch":"Navy","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":150000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":150000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Healthcare","salary":150000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Healthcare","salary":150000},{"branch":"Air Force","rank":"E1-E4","tos":null,"edu":"Other","function":"Technology","salary":150000},{"branch":"Air Force","rank":"O1-O3","tos":null,"edu":"Other","function":"Defense","salary":150000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Defense","salary":150000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Government","salary":150000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":150000},{"branch":"Navy","rank":"E1-E4","tos":null,"edu":"Other","function":"Consulting","salary":150000},{"branch":"Marine Corps","rank":"E1-E4","tos":null,"edu":"Other","function":"Other","salary":150000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":150000},{"branch":"Army","rank":"E7-E9","tos":null,"edu":"Other","function":"Consulting","salary":150000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Government","salary":150000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":150000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":150000},{"branch":"Air Force","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":150000},{"branch":"Army","rank":"O4-O5","tos":null,"edu":"Other","function":"Technology","salary":149000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Healthcare","salary":148000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Defense","salary":148000},{"branch":"Marine Corps","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":148000},{"branch":"Army","rank":"E1-E4","tos":null,"edu":"Other","function":"Consulting","salary":147000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":146000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Defense","salary":146000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":145000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":145000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":145000},{"branch":"Army","rank":"E1-E4","tos":null,"edu":"Other","function":"Consulting","salary":145000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Defense","salary":145000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":144000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":142000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":142000},{"branch":"Marine Corps","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":142000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":141000},{"branch":"Navy","rank":"O4-O5","tos":null,"edu":"Other","function":"Consulting","salary":140500},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":140000},{"branch":"Navy","rank":"E5-E7","tos":null,"edu":"Other","function":"Consulting","salary":140000},{"branch":"Army","rank":"E1-E4","tos":null,"edu":"Other","function":"Technology","salary":140000},{"branch":"Navy","rank":"E5-E7","tos":null,"edu":"Other","function":"Defense","salary":140000},{"branch":"Navy","rank":"E5-E7","tos":null,"edu":"Other","function":"Defense","salary":140000},{"branch":"Navy","rank":"O4-O5","tos":null,"edu":"Other","function":"Defense","salary":140000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":140000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":139000},{"branch":"Air Force","rank":"E7-E9","tos":null,"edu":"Other","function":"Other","salary":138000},{"branch":"Navy","rank":"E7-E9","tos":null,"edu":"Other","function":"Other","salary":138000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":137500},{"branch":"Air Force","rank":"E1-E4","tos":null,"edu":"Other","function":"Technology","salary":137500},{"branch":"Army","rank":"E1-E4","tos":null,"edu":"Other","function":"Government","salary":137000},{"branch":"Air Force","rank":"O1-O3","tos":null,"edu":"Other","function":"Defense","salary":137000},{"branch":"Air Force","rank":"E7-E9","tos":null,"edu":"Other","function":"Defense","salary":136510},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":136500},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Healthcare","salary":136000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Government","salary":135500},{"branch":"Marine Corps","rank":"O4-O5","tos":null,"edu":"Other","function":"Other","salary":135000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":135000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Consulting","salary":135000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":135000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":135000},{"branch":"Air Force","rank":"E1-E4","tos":null,"edu":"Other","function":"Government","salary":135000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":135000},{"branch":"Air Force","rank":"E1-E4","tos":null,"edu":"Other","function":"Technology","salary":135000},{"branch":"Air Force","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":135000},{"branch":"Army","rank":"E7-E9","tos":null,"edu":"Other","function":"Defense","salary":135000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Defense","salary":135000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Consulting","salary":134000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":134000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":134000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":132900},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Defense","salary":132400},{"branch":"Air Force","rank":"O4-O5","tos":null,"edu":"Other","function":"Technology","salary":132000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":132000},{"branch":"Navy","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":131500},{"branch":"Navy","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":131000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":131000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":131000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Healthcare","salary":130000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":130000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":130000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Government","salary":130000},{"branch":"Coast Guard","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":130000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":130000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Defense","salary":130000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Defense","salary":130000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":130000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":130000},{"branch":"Navy","rank":"E1-E4","tos":null,"edu":"Other","function":"Consulting","salary":128000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":127000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":126900},{"branch":"Marine Corps","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":126700},{"branch":"Navy","rank":"E5-E7","tos":null,"edu":"Other","function":"Government","salary":126000},{"branch":"Marine Corps","rank":"E1-E4","tos":null,"edu":"Other","function":"Government","salary":125000},{"branch":"Air Force","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":125000},{"branch":"Coast Guard","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":125000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Healthcare","salary":125000},{"branch":"Navy","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":125000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":125000},{"branch":"Marine Corps","rank":"O4-O5","tos":null,"edu":"Other","function":"Defense","salary":125000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":125000},{"branch":"Air Force","rank":"E1-E4","tos":null,"edu":"Other","function":"Consulting","salary":125000},{"branch":"Army","rank":"E7-E9","tos":null,"edu":"Other","function":"Technology","salary":125000},{"branch":"Marine Corps","rank":"O4-O5","tos":null,"edu":"Other","function":"Consulting","salary":125000},{"branch":"Navy","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":125000},{"branch":"Army","rank":"O4-O5","tos":null,"edu":"Other","function":"Consulting","salary":125000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Defense","salary":124000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":124000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Defense","salary":124000},{"branch":"Air Force","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":122000},{"branch":"Marine Corps","rank":"E7-E9","tos":null,"edu":"Other","function":"Other","salary":122000},{"branch":"Air Force","rank":"E7-E9","tos":null,"edu":"Other","function":"Government","salary":120328},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":120000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":120000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":120000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":120000},{"branch":"Navy","rank":"E7-E9","tos":null,"edu":"Other","function":"Government","salary":120000},{"branch":"Air Force","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":120000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":120000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":120000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":120000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":120000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":120000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":120000},{"branch":"Army","rank":"E1-E4","tos":null,"edu":"Other","function":"Defense","salary":120000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":120000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":120000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":120000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":116500},{"branch":"Navy","rank":"O4-O5","tos":null,"edu":"Other","function":"Finance","salary":115000},{"branch":"Air Force","rank":"O1-O3","tos":null,"edu":"Other","function":"Healthcare","salary":115000},{"branch":"Air Force","rank":"E7-E9","tos":null,"edu":"Other","function":"Consulting","salary":115000},{"branch":"Marine Corps","rank":"E1-E4","tos":null,"edu":"Other","function":"Technology","salary":115000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":115000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":115000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":115000},{"branch":"Air Force","rank":"E5-E7","tos":null,"edu":"Other","function":"Government","salary":114000},{"branch":"Marine Corps","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":114000},{"branch":"Army","rank":"E7-E9","tos":null,"edu":"Other","function":"Defense","salary":112000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":112000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Healthcare","salary":110000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":110000},{"branch":"Army","rank":"E1-E4","tos":null,"edu":"Other","function":"Finance","salary":110000},{"branch":"Navy","rank":"E7-E9","tos":null,"edu":"Other","function":"Government","salary":110000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Defense","salary":110000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":110000},{"branch":"Marine Corps","rank":"Warrant","tos":null,"edu":"Other","function":"Defense","salary":110000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":110000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":109618},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":108000},{"branch":"Navy","rank":"E7-E9","tos":null,"edu":"Other","function":"Technology","salary":108000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":108000},{"branch":"Army","rank":"O4-O5","tos":null,"edu":"Other","function":"Finance","salary":108000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":106000},{"branch":"Army","rank":"E7-E9","tos":null,"edu":"Other","function":"Government","salary":105383},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":105000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":105000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":105000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":105000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":104000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":103000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":103000},{"branch":"Navy","rank":"E7-E9","tos":null,"edu":"Other","function":"Defense","salary":102000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":100000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":100000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":100000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Healthcare","salary":100000},{"branch":"Navy","rank":"E1-E4","tos":null,"edu":"Other","function":"Finance","salary":100000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":100000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":100000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":100000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":100000},{"branch":"Marine Corps","rank":"E1-E4","tos":null,"edu":"Other","function":"Defense","salary":100000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":100000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Government","salary":100000},{"branch":"Air Force","rank":"E5-E7","tos":null,"edu":"Other","function":"Government","salary":100000},{"branch":"Army","rank":"E7-E9","tos":null,"edu":"Other","function":"Technology","salary":100000},{"branch":"Air Force","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":100000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":99000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Defense","salary":99000},{"branch":"Navy","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":98000},{"branch":"Marine Corps","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":98000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":95000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":95000},{"branch":"Marine Corps","rank":"E1-E4","tos":null,"edu":"Other","function":"Other","salary":95000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":95000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":95000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":94000},{"branch":"Marine Corps","rank":"E5-E7","tos":null,"edu":"Other","function":"Healthcare","salary":94000},{"branch":"Marine Corps","rank":"E1-E4","tos":null,"edu":"Other","function":"Technology","salary":94000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Defense","salary":93000},{"branch":"Navy","rank":"E5-E7","tos":null,"edu":"Other","function":"Consulting","salary":92000},{"branch":"Army","rank":"E1-E4","tos":null,"edu":"Other","function":"Government","salary":91698},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":91000},{"branch":"Marine Corps","rank":"E1-E4","tos":null,"edu":"Other","function":"Finance","salary":90000},{"branch":"Navy","rank":"E1-E4","tos":null,"edu":"Other","function":"Healthcare","salary":90000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":90000},{"branch":"Navy","rank":"E5-E7","tos":null,"edu":"Other","function":"Government","salary":90000},{"branch":"Air Force","rank":"E7-E9","tos":null,"edu":"Other","function":"Healthcare","salary":88000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Consulting","salary":88000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":87000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":86000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":85500},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":85000},{"branch":"Marine Corps","rank":"E1-E4","tos":null,"edu":"Other","function":"Other","salary":85000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":85000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":85000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Consulting","salary":84000},{"branch":"Navy","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":84000},{"branch":"Marine Corps","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":82500},{"branch":"Marine Corps","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":82000},{"branch":"Coast Guard","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":82000},{"branch":"Army","rank":"E7-E9","tos":null,"edu":"Other","function":"Finance","salary":81500},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Government","salary":80000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":80000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":80000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":80000},{"branch":"Navy","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":77000},{"branch":"Marine Corps","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":76000},{"branch":"Marine Corps","rank":"E1-E4","tos":null,"edu":"Other","function":"Other","salary":75000},{"branch":"Air Force","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":75000},{"branch":"Air Force","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":75000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":75000},{"branch":"Navy","rank":"E1-E4","tos":null,"edu":"Other","function":"Other","salary":75000},{"branch":"Navy","rank":"E1-E4","tos":null,"edu":"Other","function":"Other","salary":75000},{"branch":"Navy","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":75000},{"branch":"Marine Corps","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":75000},{"branch":"Marine Corps","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":75000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Technology","salary":75000},{"branch":"Army","rank":"Warrant","tos":null,"edu":"Other","function":"Consulting","salary":74880},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Government","salary":74250},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":74000},{"branch":"Air Force","rank":"E1-E4","tos":null,"edu":"Other","function":"Healthcare","salary":74000},{"branch":"Navy","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":74000},{"branch":"Army","rank":"O4-O5","tos":null,"edu":"Other","function":"Defense","salary":72000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":70000},{"branch":"Air Force","rank":"O1-O3","tos":null,"edu":"Other","function":"Other","salary":70000},{"branch":"Army","rank":"E1-E4","tos":null,"edu":"Other","function":"Healthcare","salary":65000},{"branch":"Army","rank":"E7-E9","tos":null,"edu":"Other","function":"Technology","salary":65000},{"branch":"Navy","rank":"E5-E7","tos":null,"edu":"Other","function":"Government","salary":65000},{"branch":"Marine Corps","rank":"E5-E7","tos":null,"edu":"Other","function":"Government","salary":63800},{"branch":"Marine Corps","rank":"E1-E4","tos":null,"edu":"Other","function":"Other","salary":60000},{"branch":"Marine Corps","rank":"E1-E4","tos":null,"edu":"Other","function":"Other","salary":60000},{"branch":"Marine Corps","rank":"E1-E4","tos":null,"edu":"Other","function":"Technology","salary":60000},{"branch":"Army","rank":"E1-E4","tos":null,"edu":"Other","function":"Finance","salary":58750},{"branch":"Marine Corps","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":58000},{"branch":"Army","rank":"E1-E4","tos":null,"edu":"Other","function":"Technology","salary":56000},{"branch":"Marine Corps","rank":"E7-E9","tos":null,"edu":"Other","function":"Other","salary":55000},{"branch":"Army","rank":"E1-E4","tos":null,"edu":"Other","function":"Technology","salary":55000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Technology","salary":54000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":51000},{"branch":"Navy","rank":"E5-E7","tos":null,"edu":"Other","function":"Healthcare","salary":51000},{"branch":"Marine Corps","rank":"E1-E4","tos":null,"edu":"Other","function":"Other","salary":50000},{"branch":"Army","rank":"E5-E7","tos":null,"edu":"Other","function":"Other","salary":47000},{"branch":"Army","rank":"O1-O3","tos":null,"edu":"Other","function":"Finance","salary":40000},{"branch":"Army","rank":"E1-E4","tos":null,"edu":"Other","function":"Government","salary":40000},{"branch":"Navy","rank":"E7-E9","tos":null,"edu":"Other","function":"Other","salary":30000},{"branch":"Air Force","rank":"O4-O5","tos":null,"edu":"Other","function":"Other","salary":24000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"MBA","function":"Operations","salary":122514},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Bachelor's","function":"Sales (GTM included)","salary":160000},{"branch":"Marine Corps","rank":"O4-O5","tos":"20+ yrs","edu":"MBA","function":"Sales (GTM included)","salary":165000},{"branch":"Army","rank":"O1-O3","tos":"0-4 yrs","edu":"MBA","function":"Executive (C-Suite)","salary":190000},{"branch":"Army","rank":"E5-E7","tos":"0-4 yrs","edu":"Bachelor's","function":"Engineering","salary":170000},{"branch":"Marine Corps","rank":"O4-O5","tos":"10-14 yrs","edu":"MBA","function":"Sales (GTM included)","salary":225000},{"branch":"Coast Guard","rank":"O1-O3","tos":"5-9 yrs","edu":"MBA","function":"Sales (GTM included)","salary":160000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Master's","function":"Operations","salary":60000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Bachelor's","function":"Product","salary":130000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Bachelor's","function":"Sales (GTM included)","salary":85000},{"branch":"Army","rank":"O1-O3","tos":"15-19 yrs","edu":"MBA","function":"Sales (GTM included)","salary":180000},{"branch":"Marine Corps","rank":"E1-E4","tos":"0-4 yrs","edu":"Bachelor's","function":"Operations","salary":90000},{"branch":"Army","rank":"E5-E7","tos":"5-9 yrs","edu":"MBA","function":"Operations","salary":216000},{"branch":"Army","rank":"O1-O3","tos":"0-4 yrs","edu":"Other","function":"Operations","salary":125000},{"branch":"Air Force","rank":"O1-O3","tos":"5-9 yrs","edu":"Master's","function":"Product","salary":215000},{"branch":"Marine Corps","rank":"E5-E7","tos":"0-4 yrs","edu":"Bachelor's","function":"Sales (GTM included)","salary":125000},{"branch":"Air Force","rank":"O1-O3","tos":"5-9 yrs","edu":"Master's","function":"Product","salary":186000},{"branch":"Navy","rank":"O4-O5","tos":"5-9 yrs","edu":"MBA","function":"Product","salary":175000},{"branch":"Navy","rank":"O1-O3","tos":"5-9 yrs","edu":"MBA","function":"Product","salary":180000},{"branch":"Marine Corps","rank":"O1-O3","tos":"5-9 yrs","edu":"MBA","function":"Operations","salary":120000},{"branch":"Air Force","rank":"O1-O3","tos":"5-9 yrs","edu":"MBA","function":"Finance","salary":175000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"MBA","function":"Finance","salary":40000},{"branch":"Army","rank":"E5-E7","tos":"15-19 yrs","edu":"Master's","function":"Product","salary":160000},{"branch":"Marine Corps","rank":"O1-O3","tos":"5-9 yrs","edu":"Bachelor's","function":"Sales (GTM included)","salary":100000},{"branch":"Marine Corps","rank":"E1-E4","tos":"0-4 yrs","edu":"HS/GED","function":"Operations","salary":180000},{"branch":"Army","rank":"O1-O3","tos":"10-14 yrs","edu":"Bachelor's","function":"Operations","salary":110000},{"branch":"Air Force","rank":"O1-O3","tos":"5-9 yrs","edu":"MBA","function":"Executive (C-Suite)","salary":260000},{"branch":"Army","rank":"E1-E4","tos":"0-4 yrs","edu":"MBA","function":"Finance","salary":200000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Bachelor's","function":"Product","salary":138500},{"branch":"Navy","rank":"O1-O3","tos":"5-9 yrs","edu":"Bachelor's","function":"Engineering","salary":120000},{"branch":"Marine Corps","rank":"O1-O3","tos":"5-9 yrs","edu":"MBA","function":"Finance","salary":140000},{"branch":"Air Force","rank":"O1-O3","tos":"5-9 yrs","edu":"Master's","function":"Customer Success","salary":87000},{"branch":"Navy","rank":"E5-E7","tos":"10-14 yrs","edu":"Master's","function":"IT","salary":146000},{"branch":"Navy","rank":"E1-E4","tos":"5-9 yrs","edu":"MBA","function":"Administration","salary":135000},{"branch":"Marine Corps","rank":"O1-O3","tos":"5-9 yrs","edu":"Bachelor's","function":"Sales (GTM included)","salary":264000},{"branch":"Air Force","rank":"O1-O3","tos":"0-4 yrs","edu":"MBA","function":"Operations","salary":190000},{"branch":"Army","rank":"E5-E7","tos":"15-19 yrs","edu":"Bachelor's","function":"Sales (GTM included)","salary":90000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"MBA","function":"Sales (GTM included)","salary":135000},{"branch":"Navy","rank":"E7-E9","tos":"20+ yrs","edu":"Bachelor's","function":"Executive (C-Suite)","salary":70000},{"branch":"Navy","rank":"E5-E7","tos":"5-9 yrs","edu":"MBA","function":"Finance","salary":165000},{"branch":"Army","rank":"E5-E7","tos":"5-9 yrs","edu":"MBA","function":"Operations","salary":105000},{"branch":"Army","rank":"O1-O3","tos":"0-4 yrs","edu":"Bachelor's","function":"Sales (GTM included)","salary":250000},{"branch":"Army","rank":"O1-O3","tos":"5-9 yrs","edu":"Other","function":"Operations","salary":120000},{"branch":"Army","rank":"O1-O3","tos":"10-14 yrs","edu":"MBA","function":"Engineering","salary":125000},{"branch":"Army","rank":"E5-E7","tos":"5-9 yrs","edu":"MBA","function":"Operations","salary":127000},{"branch":"Army","rank":"O1-O3","tos":"0-4 yrs","edu":"MBA","function":"Sales (GTM included)","salary":110000},{"branch":"Navy","rank":"E5-E7","tos":"5-9 yrs","edu":"Bachelor's","function":"Operations","salary":185000},{"branch":"Navy","rank":"O1-O3","tos":"5-9 yrs","edu":"Bachelor's","function":"Sales (GTM included)","salary":96000}];
+
+function fmt(n){ return '$' + Math.round(n).toLocaleString(); }
+function pctile(val, arr){
+  const s = [...arr].sort((a,b)=>a-b);
+  return Math.round((s.filter(v=>v<val).length / s.length) * 100);
+}
+
+function unlock(){
+  const email = document.getElementById('gate-email').value.trim();
+  if(!email || !email.includes('@')){
+    document.getElementById('gate-email').style.borderColor = '#e8524a';
+    return;
+  }
+  // In production: send email to your CRM here
+  // e.g. fetch('https://your-endpoint.com/subscribe', { method:'POST', body: JSON.stringify({email}) })
+  document.getElementById('gate').style.display = 'none';
+  document.getElementById('tool-section').classList.add('active');
+  document.getElementById('hero').style.paddingBottom = '2rem';
+  window.scrollTo({top: document.getElementById('tool-section').offsetTop - 80, behavior: 'smooth'});
+}
+
+// Allow Enter key on email field
+document.addEventListener('DOMContentLoaded', function(){
+  const emailInput = document.getElementById('gate-email');
+  if(emailInput){
+    emailInput.addEventListener('keydown', function(e){
+      if(e.key === 'Enter') unlock();
+    });
+  }
+});
+
+function runQuery(){
+  const branch = document.getElementById('branch').value;
+  const rank = document.getElementById('rank').value;
+  const tos = document.getElementById('tos').value;
+  const edu = document.getElementById('edu').value;
+  const func = document.getElementById('func').value;
+  const mysal = parseInt(document.getElementById('mysal').value) || null;
+
+  let d = DATA.filter(r => {
+    if(!r.branch || r.branch === 'nan') return false;
+    if(branch && r.branch !== branch) return false;
+    if(rank && r.rank !== rank) return false;
+    if(tos && r.tos !== tos) return false;
+    if(edu && r.edu !== edu) return false;
+    if(func && r.function !== func) return false;
+    return true;
+  });
+
+  const el = document.getElementById('results');
+  const inner = document.getElementById('results-inner');
+  el.classList.add('on');
+
+  if(d.length < 5){
+    inner.innerHTML = `<div class="none-msg">Only ${d.length} match${d.length===1?'':'es'} for these filters — try broadening your search.</div>`;
+    el.scrollIntoView({behavior:'smooth', block:'start'});
+    return;
+  }
+
+  const sals = d.map(r => r.salary).sort((a,b) => a-b);
+  const n = sals.length;
+  const med = n%2===0 ? (sals[n/2-1]+sals[n/2])/2 : sals[Math.floor(n/2)];
+  const p25 = sals[Math.floor(n*0.25)];
+  const p75 = sals[Math.floor(n*0.75)];
+  const p10 = sals[Math.floor(n*0.10)];
+  const p90 = sals[Math.min(Math.floor(n*0.90), n-1)];
+  const maxV = p90 * 1.1;
+
+  const bars = [
+    {l:'10th pct', v:p10, med:false},
+    {l:'25th pct', v:p25, med:false},
+    {l:'Median', v:med, med:true},
+    {l:'75th pct', v:p75, med:false},
+    {l:'90th pct', v:p90, med:false},
+  ];
+
+  const barsH = bars.map(b => {
+    const w = Math.round((b.v/maxV)*100);
+    const mk = mysal ? `<div class="bar-marker" style="left:${Math.min(100,Math.round((mysal/maxV)*100))}%"></div>` : '';
+    return `<div class="bar-row">
+      <span class="bar-lbl">${b.l}</span>
+      <div class="bar-track"><div class="bar-fill${b.med?' is-median':''}" style="width:${w}%"></div>${mk}</div>
+      <span class="bar-amt">${fmt(b.v)}</span>
+    </div>`;
+  }).join('');
+
+  let pctH = '';
+  if(mysal){
+    const p = pctile(mysal, sals);
+    let cls = p >= 60 ? 'good' : p >= 35 ? 'mid' : 'low';
+    let msg = '';
+    if(p >= 75) msg = `You're earning more than <strong>${p}%</strong> of veterans with this exact profile. Strong position — use this data in your next negotiation.`;
+    else if(p >= 50) msg = `You're above the median — more than <strong>${p}%</strong> of peers earn less. Real room to grow with the right moves.`;
+    else if(p >= 25) msg = `You're in the lower half — <strong>${100-p}%</strong> of similar veterans earn more. Significant upside on the table.`;
+    else msg = `You're in the bottom <strong>${p+10}%</strong> for this profile. That's a strong signal — negotiate harder or explore higher-paying functions.`;
+    pctH = `<div class="pct-banner">
+      <div class="pct-number ${cls}">${p}<sup>th</sup></div>
+      <div class="pct-desc">${msg}</div>
+    </div>`;
+  }
+
+  const insights = [];
+  insights.push(`Median salary for this profile: <strong>${fmt(med)}</strong>`);
+  if(p90-p25 > 30000) insights.push(`There's a <strong>${fmt(p90-p25)}</strong> gap between the 25th and 90th percentile — job function and education are the biggest levers.`);
+  if(mysal && mysal < med) insights.push(`Getting to the median would mean a <strong>${fmt(med-mysal)}</strong> raise. That's a negotiation, not a career pivot.`);
+  insights.push(`<strong>${n} veteran${n===1?'':'s'}</strong> match your filters out of 699 in the VetDB dataset.`);
+
+  inner.innerHTML = `
+    <p class="r-match"><strong>${n} veterans</strong> match your filters</p>
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="metric-lbl">25th percentile</div>
+        <div class="metric-val">${fmt(p25)}</div>
+        <div class="metric-sub">lower range</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-lbl">Median</div>
+        <div class="metric-val">${fmt(med)}</div>
+        <div class="metric-sub">50th percentile</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-lbl">75th percentile</div>
+        <div class="metric-val">${fmt(p75)}</div>
+        <div class="metric-sub">upper range</div>
+      </div>
+    </div>
+    ${pctH}
+    <div class="bars-title">Salary distribution${mysal ? ' · red line = your salary' : ''}</div>
+    ${barsH}
+    <ul class="insights">${insights.map(i=>`<li class="insight-item">${i}</li>`).join('')}</ul>
+  `;
+
+  el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+</script>
+</body>
+</html>
